@@ -39,6 +39,8 @@ export interface WatchnightTheme {
     declaration: string;
     subtext?: string;
     quote?: string;
+    /** Text the midnight fireworks gather into before the declaration. Defaults to the year; false to skip. */
+    formationText?: string | false;
   };
   prayer: {
     declarations: string[];
