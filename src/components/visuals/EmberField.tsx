@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { THEME } from "@/themes";
 
 interface Particle {
     x: number;
@@ -41,7 +42,7 @@ export const EmberField: React.FC = () => {
                     speedX: Math.random() * 0.2 - 0.1,
                     speedY: -Math.random() * 0.5 - 0.2, // Move upwards like embers
                     opacity: Math.random() * 0.5 + 0.2,
-                    color: Math.random() > 0.5 ? "#D4AF37" : "#FF4500", // Gold or Orange-Red
+                    color: Math.random() > 0.5 ? THEME.colors.primary : "#FF4500", // Gold or Orange-Red
                 });
             }
         };

@@ -1,0 +1,15 @@
+/** Programme timing and clock settings (independent of the yearly theme). */
+export const SETTINGS = {
+  timing: {
+    /** Countdown (Awakening) starts this many minutes before midnight. */
+    awakeningMinutes: 60,
+    /** The Sacred Moment covers the final N seconds. */
+    sacredSeconds: 60,
+    /** Midnight celebration lasts this long before moving to the Prayer screen. */
+    midnightMinutes: 5,
+  },
+  /** Default clock correction in seconds (can be adjusted live from the console). */
+  clockOffsetSeconds: 0,
+  /** A rehearsal clock switches itself off after this many real minutes. */
+  rehearsalExpiryMinutes: 120,
+} as const;

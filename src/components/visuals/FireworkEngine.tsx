@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { THEME } from "@/themes";
 
 interface Particle {
     x: number;
@@ -31,7 +32,7 @@ export const FireworkEngine: React.FC = () => {
         };
 
         const createFirework = (x: number, y: number) => {
-            const colors = ["#D4AF37", "#FFFFFF", "#F5F5DC"];
+            const colors = THEME.colors.fireworks;
             const isCross = Math.random() < 0.2; // 20% chance for a cross burst
             const count = isCross ? 80 : 150;
 

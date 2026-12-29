@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Watchnight Visuals
 
-## Getting Started
+Projector and livestream visuals for the church Watchnight (New Year's Eve) service.
 
-First, run the development server:
+The program runs itself from the clock:
+
+| Phase | When | What's on screen |
+|---|---|---|
+| 1. Waiting Room | until 11:00 PM | rotating scriptures |
+| 2. Countdown | 11:00 PM | radial countdown |
+| 3. Sacred Moment | 11:59 PM | big seconds counter + a word on each of the last 10 seconds |
+| 4. Midnight | 12:00 AM | flash, fireworks, declaration |
+| 5. Prayer & Declaration | 12:05 AM onward | declarations over embers |
+
+## On the night (one laptop + projector)
+
+1. Open **`/control/`** on the laptop screen.
+2. Click **Open stage window**. Drag that window onto the projector and press **F** (or double-click) for full screen.
+3. Leave the phase on **Automatic**. Everything else is optional:
+   - **Message on screen**: lower-third or full-screen text (a speaker's name, a prayer point, offering).
+   - **Blackout**, **Watermark** on/off.
+   - **Clock correction**: if the laptop clock is a few seconds off, compare with time.is and adjust.
+   - **Reload stage**: use after an update has been deployed.
+
+The stage keeps its state if it is refreshed. Keyboard shortcuts in the stage window:
+`1`–`5` manual phase · `A` automatic · `B` blackout · `W` watermark · `Esc` clear message · `F` full screen.
+
+### Rehearsal
+
+In the console, choose a time (e.g. `23:58:50`) and click **Start rehearsal**. The stage runs as if it were that time.
+A red banner shows on the console while rehearsal is on, and it switches itself off after 2 hours.
+Shortcut: open `/stage/?sim=23:59:45`.
+
+**Before the service, make sure the red rehearsal banner is gone.**
+
+## Each year
+
+1. Copy `src/themes/2027.ts` to a new file for the coming year (e.g. `2028.ts`) and update the text.
+2. Point `src/themes/index.ts` at it.
+3. Remove `draft: true` once the text is final. Until then the console shows a reminder.
+
+Timing (when the countdown starts, how long Midnight lasts) is in `src/config/settings.ts`.
+The church logo goes in `public/logo.png`. If the file is missing, the watermark shows the theme name instead.
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000/control/
+npm run build    # static export to out/ (deployed by Netlify)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Code layout:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/themes/`: yearly text and colours (`2026.ts` is last year's, kept as an archive)
+- `src/lib/timeline.ts`: which phase shows when (the single source of truth)
+- `src/lib/clock.ts`: program clock, rehearsal, clock correction
+- `src/lib/stageState.ts`: state shared between the console and stage windows (localStorage)
+- `src/components/stage/`: the projector output
+- `src/components/control/`: the operator console
+- `src/components/visuals/`: the phase visuals

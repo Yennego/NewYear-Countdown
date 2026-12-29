@@ -2,19 +2,21 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { WATCHNIGHT_CONFIG } from "@/config/watchnight.config";
+import { THEME } from "@/themes";
 
 export const ScriptureLoop: React.FC = () => {
     const [index, setIndex] = useState(0);
-    const scriptures = WATCHNIGHT_CONFIG.phases.waiting.scriptures;
+    const { scriptures, intervalSeconds } = THEME.waiting;
 
     useEffect(() => {
         const interval = setInterval(() => {
             setIndex((current) => (current + 1) % scriptures.length);
-        }, 12000); // 12 seconds per scripture
+        }, intervalSeconds * 1000);
 
         return () => clearInterval(interval);
-    }, [scriptures.length]);
+    }, [scriptures.length, intervalSeconds]);
+
+    const scripture = scriptures[index];
 
     return (
         <div className="relative h-64 flex items-center justify-center text-center px-12">
@@ -28,11 +30,11 @@ export const ScriptureLoop: React.FC = () => {
                     className="max-w-4xl"
                 >
                     <h2 className="text-3xl md:text-5xl font-light leading-relaxed text-white text-glow-white mb-6">
-                        “{scriptures[index].text}”
+                        “{scripture.text}”
                     </h2>
-                    {scriptures[index].reference && (
+                    {scripture.reference && (
                         <p className="text-gold text-xl md:text-2xl font-medium tracking-widest uppercase italic">
-                            — {scriptures[index].reference}
+                            — {scripture.reference}
                         </p>
                     )}
                 </motion.div>

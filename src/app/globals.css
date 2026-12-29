@@ -10,13 +10,18 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-gold: var(--gold);
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  overflow: hidden; /* Prevent scrolling for the full-screen experience */
-  cursor: none; /* Hide cursor for a cleaner presentation, can be toggled if needed */
+}
+
+/* Projector output: no scrolling, no cursor */
+.stage {
+  overflow: hidden;
+  cursor: none;
 }
 
 /* Cinematic Gradient Background Animation */

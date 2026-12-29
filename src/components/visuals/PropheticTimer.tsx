@@ -1,56 +1,38 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { WATCHNIGHT_CONFIG } from "@/config/watchnight.config";
+import { THEME } from "@/themes";
+import { SETTINGS } from "@/config/settings";
+import { useCountdownContext } from "@/lib/countdown";
 
-export const PropheticTimer: React.FC<{ isAuto?: boolean }> = ({ isAuto }) => {
-    const [seconds, setSeconds] = useState(60);
-    const [word, setWord] = useState("");
+export const PropheticTimer: React.FC = () => {
+    const { secondsLeft } = useCountdownContext();
+    // Clamp so a manual override outside the final minute still looks right.
+    const seconds = Math.min(SETTINGS.timing.sacredSeconds, Math.max(0, secondsLeft));
+    const word = THEME.sacred.words[seconds] ?? "";
+
     const wordRef = useRef<HTMLDivElement>(null);
     const numberRef = useRef<HTMLDivElement>(null);
-    const words = WATCHNIGHT_CONFIG.phases.sacred.propheticWords;
-    const [hasMounted, setHasMounted] = useState(false);
 
     useEffect(() => {
-        setHasMounted(true);
-    }, []);
-
-    useEffect(() => {
-        const calculateSeconds = () => {
-            const now = new Date();
-            const target = new Date();
-            const t = WATCHNIGHT_CONFIG.theme.targetDate;
-            target.setFullYear(t.year, t.month, t.day);
-            target.setHours(t.hour, t.minute, t.second, 0);
-
-            const diff = target.getTime() - now.getTime();
-            const remainingSeconds = Math.max(0, Math.floor(diff / 1000));
-            setSeconds(remainingSeconds);
-        };
-
-        calculateSeconds();
-        const interval = setInterval(calculateSeconds, 1000);
-        return () => clearInterval(interval);
-    }, []);
-
-    useEffect(() => {
-        // Reveal word behind number for the last 10 seconds
-        if (words[seconds as keyof typeof words]) {
-            setWord(words[seconds as keyof typeof words]);
-
-            // Animation sequence
+        if (word) {
+            // Reveal the word behind the number
             const tl = gsap.timeline();
-            tl.to(numberRef.current, { scale: 1.2, duration: 0.2, ease: "power2.out" })
-                .to(wordRef.current, { opacity: 1, filter: "blur(0px)", y: -20, duration: 0.4 }, "-=0.1")
+            tl.fromTo(numberRef.current, { scale: 1 }, { scale: 1.2, duration: 0.2, ease: "power2.out" })
+                .fromTo(
+                    wordRef.current,
+                    { opacity: 0, filter: "blur(12px)", y: 0 },
+                    { opacity: 1, filter: "blur(0px)", y: -20, duration: 0.4 },
+                    "-=0.1",
+                )
                 .to(wordRef.current, { opacity: 0, filter: "blur(5px)", y: -40, duration: 0.4, delay: 0.2 });
-        } else {
-            setWord("");
-            gsap.to(numberRef.current, { scale: 1, duration: 0.2 });
+            return () => {
+                tl.kill();
+            };
         }
-    }, [seconds, words]);
-
-    if (!hasMounted) return null;
+        gsap.to(numberRef.current, { scale: 1, duration: 0.2 });
+    }, [seconds, word]);
 
     return (
         <div className="relative flex flex-col items-center justify-center">
@@ -60,7 +42,7 @@ export const PropheticTimer: React.FC<{ isAuto?: boolean }> = ({ isAuto }) => {
             {/* Prophetic Word */}
             <div
                 ref={wordRef}
-                className="absolute -top-32 text-4xl md:text-6xl font-bold tracking-[0.4em] text-gold opacity-0 filter blur-lg pointer-events-none"
+                className="absolute -top-32 text-4xl md:text-6xl font-bold tracking-[0.4em] text-gold opacity-0 filter blur-lg pointer-events-none whitespace-nowrap"
             >
                 {word}
             </div>
@@ -74,7 +56,7 @@ export const PropheticTimer: React.FC<{ isAuto?: boolean }> = ({ isAuto }) => {
             </div>
 
             <div className="mt-8 text-gold tracking-[1em] uppercase text-sm font-bold opacity-40">
-                SECONDS TO DESTINY
+                {THEME.sacred.caption}
             </div>
         </div>
     );

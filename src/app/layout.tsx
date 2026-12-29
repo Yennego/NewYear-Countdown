@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
+import { THEME, SERVICE_YEAR } from "@/themes";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -8,7 +9,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Watchnight 2025 - Crossing Over",
+  title: `Watchnight ${SERVICE_YEAR} — ${THEME.name}`,
   description: "Church Watchnight Program Visuals",
 };
 

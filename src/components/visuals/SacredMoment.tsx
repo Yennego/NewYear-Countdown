@@ -3,9 +3,8 @@
 import React from "react";
 import { ParticleField } from "./ParticleField";
 import { PropheticTimer } from "./PropheticTimer";
-import { Watermark } from "./Watermark";
 
-export const SacredMoment: React.FC<{ isAuto?: boolean }> = ({ isAuto }) => {
+export const SacredMoment: React.FC = () => {
     return (
         <div className="relative w-full h-screen flex flex-col items-center justify-center bg-black overflow-hidden">
             {/* Darker particles, focus on the center */}
@@ -14,10 +13,8 @@ export const SacredMoment: React.FC<{ isAuto?: boolean }> = ({ isAuto }) => {
             </div>
 
             <div className="z-10 flex flex-col items-center">
-                <PropheticTimer isAuto={isAuto} />
+                <PropheticTimer />
             </div>
-
-            <Watermark />
         </div>
     );
 };
