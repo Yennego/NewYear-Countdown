@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FireworkEngine, FORMATION_TIMING } from "./FireworkEngine";
+import { LightRays } from "./LightRays";
 import { THEME } from "@/themes";
 
 export const MidnightMoment: React.FC = () => {
@@ -39,6 +40,8 @@ export const MidnightMoment: React.FC = () => {
             </AnimatePresence>
 
             <FireworkEngine formationText={formation} onFormationDone={onFormationDone} />
+
+            <LightRays />
 
             <div className="z-10 flex flex-col items-center text-center px-6">
                 {showDeclaration && (

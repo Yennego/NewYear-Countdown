@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { THEME } from "@/themes";
 import { SETTINGS } from "@/config/settings";
@@ -18,12 +18,39 @@ export const CountdownRadial: React.FC = () => {
     const windowSeconds = SETTINGS.timing.awakeningMinutes * 60;
     const progress = Math.min(1, Math.max(0, 1 - remaining / windowSeconds));
 
+    // Pulse whenever the displayed minute changes (not on first appearance).
+    const totalMinutes = Math.floor(remaining / 60);
+    const [initialMinutes] = useState(totalMinutes);
+    const pulse = totalMinutes !== initialMinutes && remaining > 0;
+    const strong = totalMinutes < 5;
+
     const radius = 120;
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - progress * circumference;
 
     return (
         <div className="relative flex items-center justify-center">
+            {/* Minute pulse: a soft bloom and a ripple leaving the ring. Keyed by minute, so each
+                change remounts and replays; both layers end fully transparent. */}
+            {pulse && (
+                <React.Fragment key={totalMinutes}>
+                    <motion.div
+                        className="pointer-events-none absolute left-1/2 top-1/2 -ml-[200px] -mt-[200px] h-[400px] w-[400px] rounded-full"
+                        style={{ background: `radial-gradient(circle, ${THEME.colors.primary}55 0%, transparent 65%)` }}
+                        initial={{ opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: [0, strong ? 1 : 0.7, 0], scale: [0.7, 1.05, 1.15] }}
+                        transition={{ duration: 2.4, ease: "easeOut", times: [0, 0.25, 1] }}
+                    />
+                    <motion.div
+                        className="pointer-events-none absolute left-1/2 top-1/2 -ml-[120px] -mt-[120px] h-[240px] w-[240px] rounded-full border-2 border-gold"
+                        style={{ boxShadow: `0 0 24px ${THEME.colors.primary}` }}
+                        initial={{ opacity: strong ? 0.9 : 0.6, scale: 1 }}
+                        animate={{ opacity: 0, scale: strong ? 1.9 : 1.6 }}
+                        transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1] }}
+                    />
+                </React.Fragment>
+            )}
+
             {/* Radial Progress */}
             <svg className="w-[300px] h-[300px] -rotate-90">
                 <circle
