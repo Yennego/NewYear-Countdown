@@ -61,6 +61,19 @@ Shortcut: open `/stage/?sim=23:59:45`.
 
 **Before the service, make sure the red rehearsal banner is gone.**
 
+## Sunday services
+
+The same app runs Sunday services. In the console, switch the header toggle to **Sunday service**.
+
+- **Sunday screen**: Logo, Pre-service countdown (set the start time; announcements rotate under it) or Blank.
+- **Sermon**: create a sermon with its title, series, preacher, main text, scriptures (one reference per line) and points (one per line; add ` | John 3:16` to show a reference). Under **Run the sermon**, click a card to put it on screen. Long passages are split into screen-sized parts automatically.
+- **Quick scripture**: look up any KJV passage during the service. For other translations, paste the text under *Other translation*.
+- Messages, blackout, the watermark and the OBS overlay work the same as on Watchnight.
+
+Sermons are saved in the browser that created them. Prepare them on the service laptop, or move them with **Export / Import**. The church name, tagline, logo and default service time are in `src/config/church.ts`.
+
+Bible text: King James Version (public domain), from the aruljohn/Bible-kjv dataset (MIT). See `public/bible/kjv/SOURCE.txt`.
+
 ## Each year
 
 1. Copy `src/themes/2027.ts` to a new file for the coming year (e.g. `2028.ts`) and update the text.

@@ -1,0 +1,3 @@
+King James Version (public domain).
+JSON packaging from https://github.com/aruljohn/Bible-kjv (MIT, see LICENSE-dataset.txt),
+normalised to one file per book: {"book": name, "chapters": [[verse text, ...], ...]}.
