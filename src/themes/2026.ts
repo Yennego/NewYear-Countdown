@@ -4,7 +4,8 @@ import type { WatchnightTheme } from "./types";
 export const theme2026: WatchnightTheme = {
   year: 2026,
   name: "CROSSING OVER",
-  logo: "/logo.png",
+  logo: "/lcc-logo.jpg", // Lakpazee Community Church
+  logoPlate: true,
   colors: {
     primary: "#D4AF37",
     fireworks: ["#D4AF37", "#FFFFFF", "#F5F5DC"],

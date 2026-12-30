@@ -16,7 +16,8 @@ export const theme2027: WatchnightTheme = {
   year: 2027,
   draft: true,
   name: "", // TODO: theme name
-  logo: "/logo.png", // drop the church logo at public/logo.png
+  logo: "/lcc-logo.jpg", // Lakpazee Community Church
+  logoPlate: true,
   colors: {
     primary: "#D4AF37",
     fireworks: ["#D4AF37", "#FFFFFF", "#F5F5DC"],

@@ -36,6 +36,8 @@ export interface WatchnightTheme {
   draft?: boolean;
   /** Path to a logo inside /public (e.g. "/logo.png"). Falls back to the theme name if missing. */
   logo?: string;
+  /** Show the logo on a small white rounded plate (for logos designed on a white background). */
+  logoPlate?: boolean;
   colors: {
     /** Main accent (gold). Used for text accents, rings and fireworks. */
     primary: string;

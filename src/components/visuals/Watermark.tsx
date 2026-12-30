@@ -9,15 +9,22 @@ export const Watermark: React.FC = () => {
     const [logoFailed, setLogoFailed] = useState(false);
     const showLogo = !!THEME.logo && !logoFailed;
 
-    const logo = showLogo && (
+    const img = showLogo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
             src={THEME.logo}
             alt=""
-            className={overlay ? "h-14 w-auto object-contain" : "h-12 w-auto mb-2 object-contain"}
+            className={overlay ? "h-16 w-auto object-contain" : "h-14 w-auto object-contain"}
             onError={() => setLogoFailed(true)}
         />
     );
+    const logo =
+        img &&
+        (THEME.logoPlate ? (
+            <span className={`inline-flex rounded-xl bg-white p-1.5 shadow-lg ${overlay ? "" : "mb-2"}`}>{img}</span>
+        ) : (
+            <span className={overlay ? "" : "mb-2"}>{img}</span>
+        ));
 
     if (overlay) {
         // Corner "bug" for the livestream: top-left, out of the way of lower thirds.
