@@ -2,10 +2,12 @@
 
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { AnimatePresence, motion } from "framer-motion";
 import { THEME } from "@/themes";
 import { SETTINGS } from "@/config/settings";
 import { useCountdownContext } from "@/lib/countdown";
 import { useStageMode } from "@/lib/stageMode";
+import { finalMinuteNumber } from "@/lib/playlist";
 
 export const PropheticTimer: React.FC = () => {
     const { secondsLeft } = useCountdownContext();
@@ -13,6 +15,9 @@ export const PropheticTimer: React.FC = () => {
     // Clamp so a manual override outside the final minute still looks right.
     const seconds = Math.min(SETTINGS.timing.sacredSeconds, Math.max(0, secondsLeft));
     const word = THEME.sacred.words[seconds] ?? "";
+    // The final-minute scripture stays above the number until the prophetic words take over.
+    const minute = finalMinuteNumber(secondsLeft);
+    const verse = seconds > 10 && secondsLeft > 0 ? THEME.awakening.finalMinutes?.[minute] : undefined;
 
     const wordRef = useRef<HTMLDivElement>(null);
     const numberRef = useRef<HTMLDivElement>(null);
@@ -40,6 +45,31 @@ export const PropheticTimer: React.FC = () => {
         <div className="relative flex flex-col items-center justify-center">
             {/* Background Pulse */}
             <div className="absolute w-[500px] h-[500px] bg-gold/5 rounded-full animate-heartbeat scale-150 blur-3xl" />
+
+            {/* Final-minute scripture (until the last 10 seconds) */}
+            <div className="absolute -top-44 w-[80vw] flex justify-center pointer-events-none">
+                <AnimatePresence>
+                    {verse && (
+                        <motion.div
+                            key={minute}
+                            initial={{ opacity: 0, filter: "blur(8px)" }}
+                            animate={{ opacity: 1, filter: "blur(0px)" }}
+                            exit={{ opacity: 0, filter: "blur(10px)" }}
+                            transition={{ duration: 1 }}
+                            className="text-center"
+                        >
+                            <p className={`text-3xl md:text-4xl font-light text-white ${overlay ? "text-overlay" : "text-glow-white"}`}>
+                                {verse.text}
+                            </p>
+                            {verse.reference && (
+                                <p className={`mt-3 text-lg text-gold font-semibold tracking-widest uppercase italic ${overlay ? "text-overlay" : ""}`}>
+                                    — {verse.reference}
+                                </p>
+                            )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
 
             {/* Prophetic Word */}
             <div

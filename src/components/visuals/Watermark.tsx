@@ -35,7 +35,9 @@ export const Watermark: React.FC = () => {
                 <div className="fixed top-10 left-12 z-50 pointer-events-none flex items-center gap-4 opacity-90 text-overlay">
                     {logo}
                     <div>
-                        <div className="text-lg font-bold tracking-[0.35em] text-white uppercase">{THEME.name}</div>
+                        {THEME.name && (
+                            <div className="text-lg font-bold tracking-[0.35em] text-white uppercase">{THEME.name}</div>
+                        )}
                         <div className="text-xs font-semibold tracking-[0.3em] text-gold mt-0.5">
                             WATCHNIGHT {SERVICE_YEAR}
                         </div>
@@ -49,10 +51,14 @@ export const Watermark: React.FC = () => {
         <div className="fixed bottom-8 left-1/2 -translate-x-1/2 opacity-20 pointer-events-none z-50">
             <div className="flex flex-col items-center">
                 {logo}
-                <div className="text-2xl font-bold tracking-[0.5em] text-white uppercase italic">
-                    {THEME.name}
-                </div>
-                <div className="h-[1px] w-full bg-gold mt-2" />
+                {THEME.name && (
+                    <>
+                        <div className="text-2xl font-bold tracking-[0.5em] text-white uppercase italic">
+                            {THEME.name}
+                        </div>
+                        <div className="h-[1px] w-full bg-gold mt-2" />
+                    </>
+                )}
                 <div className="text-sm font-light tracking-[0.3em] text-gold mt-1">
                     WATCHNIGHT {SERVICE_YEAR}
                 </div>

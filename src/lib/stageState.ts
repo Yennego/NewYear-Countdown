@@ -34,6 +34,10 @@ export interface StageState {
   clockOffsetMs: number;
   /** Bumped by the console to make the stage reload (e.g. after deploying an update). */
   reloadToken: number;
+  /** Waiting Room: play one section on repeat (its id), or all sections in order (null). */
+  segmentId: string | null;
+  /** Programme time (ms) the Waiting Room playlist counts from; moved to jump to a slide. */
+  segmentAnchor: number;
 }
 
 export const DEFAULT_STAGE_STATE: StageState = {
@@ -45,6 +49,8 @@ export const DEFAULT_STAGE_STATE: StageState = {
   rehearsal: null,
   clockOffsetMs: SETTINGS.clockOffsetSeconds * 1000,
   reloadToken: 0,
+  segmentId: null,
+  segmentAnchor: 0,
 };
 
 const KEY = "watchnight:stage:v1";

@@ -9,7 +9,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: `Watchnight ${SERVICE_YEAR} — ${THEME.name}`,
+  title: THEME.name ? `Watchnight ${SERVICE_YEAR} — ${THEME.name}` : `Watchnight ${SERVICE_YEAR}`,
   description: "Church Watchnight Program Visuals",
 };
 

@@ -9,6 +9,7 @@ import { useStageState, updateStage, type StageMessage } from "@/lib/stageState"
 import { useCountdown } from "@/lib/countdown";
 import { formatClock, formatDuration, isRehearsalActive, rehearsalFromTime } from "@/lib/clock";
 import { PHASES } from "@/lib/timeline";
+import { anchorForIndex, buildPlaylist, playlistPosition } from "@/lib/playlist";
 
 const STAGE_URL = "/stage/";
 
@@ -49,8 +50,13 @@ export const ControlConsole: React.FC = () => {
 
     const presets = [
         ...(THEME.messagePresets ?? []),
-        ...THEME.prayer.declarations.map((d) => ({ title: d, subtitle: undefined })),
+        ...THEME.prayer.declarations.map((d) => ({ title: d.text, subtitle: d.reference })),
     ];
+
+    // Waiting Room programme (same calculation as the stage, so this shows what is on screen)
+    const playlist = buildPlaylist(THEME.waiting.segments, state.segmentId);
+    const pos = playlistPosition(playlist, now, state.segmentAnchor);
+    const jumpTo = (index: number) => pos && updateStage({ segmentAnchor: anchorForIndex(pos, index, now) });
 
     return (
         <main className="min-h-screen bg-neutral-950 text-neutral-100 font-sans p-6">
@@ -58,7 +64,7 @@ export const ControlConsole: React.FC = () => {
             <header className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-800 pb-4">
                 <div>
                     <p className="text-xs uppercase tracking-[0.3em] text-gold">Watchnight {SERVICE_YEAR} · Control</p>
-                    <h1 className="text-2xl font-semibold">{THEME.name}</h1>
+                    <h1 className="text-2xl font-semibold">{THEME.name || "Watchnight"}</h1>
                 </div>
                 <div className="flex items-end gap-8 tabular-nums">
                     <Stat label={rehearsing ? "Rehearsal clock" : "Programme clock"} value={formatClock(now)} warn={rehearsing} />
@@ -128,6 +134,52 @@ export const ControlConsole: React.FC = () => {
                                 )}
                             </button>
                         ))}
+                    </div>
+
+                    {/* Waiting Room programme */}
+                    <div className="mt-6 border-t border-neutral-800 pt-5">
+                        <h3 className="mb-3 text-xs uppercase tracking-[0.2em] text-neutral-400">Waiting Room programme</h3>
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                onClick={() => updateStage({ segmentId: null, segmentAnchor: now })}
+                                className={btn(state.segmentId === null ? "active" : "default")}
+                                title="Play every section in order, then repeat"
+                            >
+                                All sections
+                            </button>
+                            {THEME.waiting.segments.map((seg) => (
+                                <button
+                                    key={seg.id}
+                                    onClick={() => updateStage({ segmentId: seg.id, segmentAnchor: now })}
+                                    className={btn(state.segmentId === seg.id ? "active" : "default")}
+                                    title="Play this section on repeat"
+                                >
+                                    {seg.title}
+                                </button>
+                            ))}
+                        </div>
+                        {pos && (
+                            <div className="mt-4 flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2">
+                                <button onClick={() => jumpTo(pos.index - 1)} className={btn("default")} title="Previous slide">
+                                    ‹
+                                </button>
+                                <div className="min-w-0 flex-1">
+                                    <div className="text-xs text-neutral-500">
+                                        {pos.item.segment.title} · {pos.index + 1} / {playlist.length} · next in{" "}
+                                        {pos.item.duration - pos.offset}s
+                                        {livePhase !== "waiting" && " · (not on screen: Waiting Room is not showing)"}
+                                    </div>
+                                    <div className="truncate text-sm text-neutral-200">
+                                        {pos.item.slide
+                                            ? `${pos.item.slide.kind === "scripture" ? "" : `[${pos.item.slide.kind}] `}${pos.item.slide.text}`
+                                            : `Title card — ${pos.item.segment.title}`}
+                                    </div>
+                                </div>
+                                <button onClick={() => jumpTo(pos.index + 1)} className={btn("default")} title="Next slide">
+                                    ›
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </Panel>
 

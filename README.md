@@ -6,8 +6,8 @@ The program runs itself from the clock:
 
 | Phase | When | What's on screen |
 |---|---|---|
-| 1. Waiting Room | until 11:00 PM | rotating scriptures |
-| 2. Countdown | 11:00 PM | radial countdown |
+| 1. Waiting Room | until 11:00 PM | the programme: Thanksgiving → Reflection → Repentance & Rededication → Expectation → Did You Know? |
+| 2. Countdown | 11:00 PM | radial countdown; a different scripture each minute in the final 10 minutes |
 | 3. Sacred Moment | 11:59 PM | big seconds counter + a word on each of the last 10 seconds |
 | 4. Midnight | 12:00 AM | flash, fireworks, declaration |
 | 5. Prayer & Declaration | 12:05 AM onward | declarations over embers |
@@ -17,6 +17,7 @@ The program runs itself from the clock:
 1. Open **`/control/`** on the laptop screen.
 2. Click **Open stage window**. Drag that window onto the projector and press **F** (or double-click) for full screen.
 3. Leave the phase on **Automatic**. Everything else is optional:
+   - **Waiting Room programme**: play all sections in order (default), or pick one section to repeat; ‹ › to step through slides.
    - **Message on screen**: lower-third or full-screen text (a speaker's name, a prayer point, offering).
    - **Blackout**, **Watermark** on/off.
    - **Clock correction**: if the laptop clock is a few seconds off, compare with time.is and adjust.
@@ -63,6 +64,9 @@ Shortcut: open `/stage/?sim=23:59:45`.
 ## Each year
 
 1. Copy `src/themes/2027.ts` to a new file for the coming year (e.g. `2028.ts`) and update the text.
+   The Waiting Room content is a list of sections, each with slides of four kinds:
+   `scripture`, `declaration`, `question` (reflection) and `fact` ("Did you know?").
+   Long text automatically stays on screen longer (timing in `src/config/settings.ts`).
 2. Point `src/themes/index.ts` at it.
 3. Remove `draft: true` once the text is final. Until then the console shows a reminder.
 

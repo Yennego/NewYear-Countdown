@@ -10,12 +10,18 @@ export const theme2026: WatchnightTheme = {
     fireworks: ["#D4AF37", "#FFFFFF", "#F5F5DC"],
   },
   waiting: {
-    intervalSeconds: 12,
-    scriptures: [
-      { text: "Ebenezer — Thus far the Lord has helped us.", reference: "1 Samuel 7:12" },
-      { text: "The same God who brought you through this year will carry you into the next." },
-      { text: "Behold, I will do a new thing; now it shall spring forth.", reference: "Isaiah 43:19" },
-      { text: "We are standing on the threshold of a new season." },
+    segments: [
+      {
+        id: "crossing-over",
+        title: "Crossing Over",
+        subtitle: "From one year into another by the grace of God",
+        slides: [
+          { kind: "scripture", text: "Ebenezer — Thus far the Lord has helped us.", reference: "1 Samuel 7:12" },
+          { kind: "declaration", text: "The same God who brought you through this year will carry you into the next." },
+          { kind: "scripture", text: "Behold, I will do a new thing; now it shall spring forth.", reference: "Isaiah 43:19" },
+          { kind: "declaration", text: "We are standing on the threshold of a new season." },
+        ],
+      },
     ],
   },
   awakening: {
@@ -43,10 +49,10 @@ export const theme2026: WatchnightTheme = {
   },
   prayer: {
     declarations: [
-      "This year, we advance.",
-      "We build with wisdom.",
-      "We walk in favor.",
-      "We will testify — to the glory of God.",
+      { text: "This year, we advance." },
+      { text: "We build with wisdom." },
+      { text: "We walk in favor." },
+      { text: "We will testify — to the glory of God." },
     ],
     footer: "2026 — Our Year of Supernatural Recovery",
   },

@@ -10,7 +10,7 @@ import { useStageMode } from "@/lib/stageMode";
 
 export const MidnightMoment: React.FC = () => {
     const { overlay } = useStageMode();
-    const { declaration, subtext, quote, formationText } = THEME.midnight;
+    const { declaration, subtext, quote, quoteReference, formationText } = THEME.midnight;
     const formation = formationText === false ? undefined : formationText || String(THEME.year);
 
     const [showFlash, setShowFlash] = useState(true);
@@ -71,9 +71,14 @@ export const MidnightMoment: React.FC = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 0.8, y: 0 }}
                                 transition={{ duration: 1, delay: 2 }}
-                                className="mt-12 text-xl md:text-2xl italic font-light max-w-2xl text-white/80"
+                                className="mt-12 mx-auto text-xl md:text-2xl italic font-light max-w-2xl text-white/80"
                             >
                                 “{quote}”
+                                {quoteReference && (
+                                    <span className="mt-3 block text-lg md:text-xl not-italic font-semibold tracking-widest uppercase text-gold">
+                                        — {quoteReference}
+                                    </span>
+                                )}
                             </motion.p>
                         )}
                     </motion.div>
