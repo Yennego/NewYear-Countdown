@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useIsClient } from "@/lib/useIsClient";
 import { clsx } from "clsx";
 import { THEME, SERVICE_YEAR } from "@/themes";
@@ -10,6 +10,9 @@ import { useCountdown } from "@/lib/countdown";
 import { formatClock, formatDuration, isRehearsalActive, rehearsalFromTime } from "@/lib/clock";
 import { PHASES } from "@/lib/timeline";
 import { anchorForIndex, buildPlaylist, playlistPosition } from "@/lib/playlist";
+import { Banner, btn, CopyRow, input, Kbd, Panel, ScaledFrame, Stat } from "./ui";
+import { describeCue, QuickScripturePanel, SermonPanel, SundayScreenPanel } from "./SundayPanels";
+import { CHURCH } from "@/config/church";
 
 const STAGE_URL = "/stage/";
 
@@ -20,6 +23,7 @@ export const ControlConsole: React.FC = () => {
     const { secondsLeft, autoPhase, now } = useCountdown(state);
     const livePhase = state.mode === "auto" ? autoPhase : state.manualPhase;
     const rehearsing = isRehearsalActive(state.rehearsal);
+    const sunday = state.show === "sunday";
 
     const [title, setTitle] = useState("");
     const [subtitle, setSubtitle] = useState("");
@@ -48,10 +52,12 @@ export const ControlConsole: React.FC = () => {
         if (rehearsal) updateStage({ rehearsal, mode: "auto", blackout: false });
     };
 
-    const presets = [
-        ...(THEME.messagePresets ?? []),
-        ...THEME.prayer.declarations.map((d) => ({ title: d.text, subtitle: d.reference })),
-    ];
+    const presets = sunday
+        ? []
+        : [
+              ...(THEME.messagePresets ?? []),
+              ...THEME.prayer.declarations.map((d) => ({ title: d.text, subtitle: d.reference })),
+          ];
 
     // Waiting Room programme (same calculation as the stage, so this shows what is on screen)
     const playlist = buildPlaylist(THEME.waiting.segments, state.segmentId);
@@ -63,14 +69,42 @@ export const ControlConsole: React.FC = () => {
             {/* Header */}
             <header className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-800 pb-4">
                 <div>
-                    <p className="text-xs uppercase tracking-[0.3em] text-gold">Watchnight {SERVICE_YEAR} · Control</p>
-                    <h1 className="text-2xl font-semibold">{THEME.name || "Watchnight"}</h1>
+                    <p className="text-xs uppercase tracking-[0.3em] text-gold">
+                        {sunday ? `${CHURCH.name} · Sunday` : `Watchnight ${SERVICE_YEAR}`} · Control
+                    </p>
+                    <h1 className="text-2xl font-semibold">{sunday ? "Sunday service" : THEME.name || "Watchnight"}</h1>
+                    <div className="mt-2 inline-flex rounded-lg border border-neutral-800 p-0.5 text-sm">
+                        {(
+                            [
+                                ["watchnight", "Watchnight"],
+                                ["sunday", "Sunday service"],
+                            ] as const
+                        ).map(([id, label]) => (
+                            <button
+                                key={id}
+                                onClick={() => state.show !== id && updateStage({ show: id, message: null })}
+                                className={clsx(
+                                    "rounded-md px-3 py-1 transition",
+                                    state.show === id ? "bg-gold text-black" : "text-neutral-400 hover:text-neutral-200",
+                                )}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
-                <div className="flex items-end gap-8 tabular-nums">
-                    <Stat label={rehearsing ? "Rehearsal clock" : "Programme clock"} value={formatClock(now)} warn={rehearsing} />
-                    <Stat label={secondsLeft > 0 ? "To midnight" : "Since midnight"} value={formatDuration(secondsLeft)} />
-                    <Stat label="On screen" value={PHASES.find((p) => p.id === livePhase)?.label ?? livePhase} />
-                </div>
+                {sunday ? (
+                    <div className="flex items-end gap-8 tabular-nums">
+                        <Stat label="Time" value={formatClock(now).slice(0, 5)} />
+                        <Stat label="On screen" value={truncate(describeCue(state.sunday.cue), 32)} />
+                    </div>
+                ) : (
+                    <div className="flex items-end gap-8 tabular-nums">
+                        <Stat label={rehearsing ? "Rehearsal clock" : "Programme clock"} value={formatClock(now)} warn={rehearsing} />
+                        <Stat label={secondsLeft > 0 ? "To midnight" : "Since midnight"} value={formatDuration(secondsLeft)} />
+                        <Stat label="On screen" value={PHASES.find((p) => p.id === livePhase)?.label ?? livePhase} />
+                    </div>
+                )}
                 <button onClick={openStage} className={btn("primary")}>
                     Open stage window ↗
                 </button>
@@ -86,7 +120,7 @@ export const ControlConsole: React.FC = () => {
                         </button>
                     </Banner>
                 )}
-                {state.mode === "manual" && (
+                {!sunday && state.mode === "manual" && (
                     <Banner tone="amber">
                         Manual override — the timeline will not change phases on its own.
                         <button onClick={() => updateStage({ mode: "auto" })} className="ml-3 underline">
@@ -95,7 +129,7 @@ export const ControlConsole: React.FC = () => {
                     </Banner>
                 )}
                 {state.blackout && <Banner tone="amber">Projector is blacked out.</Banner>}
-                {THEME.draft && (
+                {!sunday && THEME.draft && (
                     <Banner tone="neutral">
                         The {THEME.year} theme still has placeholder text (src/themes/{THEME.year}.ts).
                     </Banner>
@@ -103,7 +137,18 @@ export const ControlConsole: React.FC = () => {
             </div>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                {sunday && (
+                    <>
+                        <SermonPanel />
+                        <div className="space-y-6">
+                            <SundayScreenPanel />
+                            <QuickScripturePanel />
+                        </div>
+                    </>
+                )}
+
                 {/* Phases */}
+                {!sunday && (
                 <Panel title="Phase">
                     <div className="flex gap-2 mb-4">
                         <button
@@ -182,6 +227,7 @@ export const ControlConsole: React.FC = () => {
                         )}
                     </div>
                 </Panel>
+                )}
 
                 {/* Screen */}
                 <Panel title="Screen">
@@ -294,6 +340,7 @@ export const ControlConsole: React.FC = () => {
                 </Panel>
 
                 {/* Clock */}
+                {!sunday && (
                 <Panel title="Clock & rehearsal">
                     <div className="space-y-5">
                         <div>
@@ -355,6 +402,7 @@ export const ControlConsole: React.FC = () => {
                         </div>
                     </div>
                 </Panel>
+                )}
 
                 {/* OBS */}
                 <Panel title="OBS & livestream">
@@ -377,7 +425,12 @@ export const ControlConsole: React.FC = () => {
 
             {/* Shortcuts */}
             <footer className="mt-8 text-xs text-neutral-500 leading-6">
-                Stage window shortcuts: <Kbd>1</Kbd>–<Kbd>5</Kbd> manual phase · <Kbd>A</Kbd> automatic ·{" "}
+                Stage window shortcuts:{" "}
+                {!sunday && (
+                    <>
+                        <Kbd>1</Kbd>–<Kbd>5</Kbd> manual phase · <Kbd>A</Kbd> automatic ·{" "}
+                    </>
+                )}
                 <Kbd>B</Kbd> blackout · <Kbd>W</Kbd> watermark · <Kbd>Esc</Kbd> clear message · <Kbd>F</Kbd> or double-click
                 fullscreen. Drag the stage window onto the projector, then press F.
             </footer>
@@ -385,106 +438,6 @@ export const ControlConsole: React.FC = () => {
     );
 };
 
-/* ---------- small UI helpers ---------- */
-
-/** Shows a 1920×1080 page scaled down to fit, so the preview matches the real output. */
-const ScaledFrame: React.FC<{ src: string; checkerboard?: boolean }> = ({ src, checkerboard }) => {
-    const ref = useRef<HTMLDivElement>(null);
-    const [scale, setScale] = useState(0.3);
-
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-        const ro = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / 1920));
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, []);
-
-    return (
-        <div
-            ref={ref}
-            className="relative aspect-video w-full overflow-hidden rounded-lg border border-neutral-800"
-            style={{
-                background: checkerboard
-                    ? "repeating-conic-gradient(#2a2a2a 0% 25%, #1a1a1a 0% 50%) 0 0 / 24px 24px"
-                    : "#000",
-            }}
-        >
-            <iframe
-                src={src}
-                title="Stage preview"
-                className="absolute left-0 top-0 origin-top-left border-0"
-                style={{ width: 1920, height: 1080, transform: `scale(${scale})`, colorScheme: "normal" }}
-                allowTransparency
-            />
-        </div>
-    );
-};
-
-const CopyRow: React.FC<{ label: string; path: string }> = ({ label, path }) => {
-    const [copied, setCopied] = useState(false);
-    const url = `${window.location.origin}${path}`;
-    return (
-        <div className="flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2">
-            <div className="min-w-0 flex-1">
-                <div className="text-xs text-neutral-500">{label}</div>
-                <div className="truncate font-mono text-sm text-neutral-200">{url}</div>
-            </div>
-            <button
-                onClick={() => {
-                    navigator.clipboard?.writeText(url).then(() => {
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 1500);
-                    });
-                }}
-                className={btn(copied ? "active" : "default")}
-            >
-                {copied ? "Copied" : "Copy"}
-            </button>
-        </div>
-    );
-};
-
-const input =
-    "w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 placeholder:text-neutral-600 focus:border-gold focus:outline-none";
-
-function btn(kind: "default" | "active" | "primary" | "danger") {
-    return clsx(
-        "rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed",
-        kind === "default" && "border border-neutral-700 bg-neutral-900 hover:border-neutral-500",
-        kind === "active" && "border border-gold bg-gold/15 text-white",
-        kind === "primary" && "bg-gold text-black hover:brightness-110",
-        kind === "danger" && "bg-red-600 text-white hover:bg-red-500",
-    );
+function truncate(text: string, max: number) {
+    return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
-
-const Panel: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-    <section className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-5">
-        <h2 className="mb-4 text-sm uppercase tracking-[0.2em] text-neutral-400">{title}</h2>
-        {children}
-    </section>
-);
-
-const Stat: React.FC<{ label: string; value: string; warn?: boolean }> = ({ label, value, warn }) => (
-    <div>
-        <div className={clsx("text-[10px] uppercase tracking-[0.2em]", warn ? "text-red-400" : "text-neutral-500")}>{label}</div>
-        <div className={clsx("text-xl", warn && "text-red-300")}>{value}</div>
-    </div>
-);
-
-const Banner: React.FC<{ tone: "red" | "amber" | "neutral"; children: React.ReactNode }> = ({ tone, children }) => (
-    <div
-        className={clsx(
-            "rounded-lg px-4 py-2 text-sm",
-            tone === "red" && "bg-red-600/20 border border-red-600 text-red-200 font-semibold",
-            tone === "amber" && "bg-amber-500/10 border border-amber-600/60 text-amber-200",
-            tone === "neutral" && "bg-neutral-800/60 border border-neutral-700 text-neutral-300",
-        )}
-    >
-        {children}
-    </div>
-);
-
-const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <kbd className="rounded border border-neutral-700 bg-neutral-900 px-1.5 py-0.5 text-neutral-300">{children}</kbd>
-);

@@ -15,7 +15,18 @@ import { MidnightMoment } from "@/components/visuals/MidnightMoment";
 import { PrayerRoom } from "@/components/visuals/PrayerRoom";
 import { Watermark } from "@/components/visuals/Watermark";
 import { MessageOverlay } from "./MessageOverlay";
+import { SundayStage } from "@/components/sunday/SundayStage";
+import { CHURCH } from "@/config/church";
 import { CHROMA_GREEN, StageModeProvider } from "@/lib/stageMode";
+
+/** Current show, read at keypress time (the key handler is registered once). */
+function readShow(): "watchnight" | "sunday" {
+    try {
+        return JSON.parse(localStorage.getItem("watchnight:stage:v1") || "{}").show ?? "watchnight";
+    } catch {
+        return "watchnight";
+    }
+}
 
 const PHASE_VIEWS: Record<Phase, React.FC> = {
     waiting: WaitingRoom,
@@ -76,13 +87,14 @@ export const Stage: React.FC<{ preview?: boolean; overlay?: boolean; chroma?: bo
         const onKey = (e: KeyboardEvent) => {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             const byKey = PHASES.find((p) => p.key === e.key);
-            if (byKey) {
+            // Phase keys belong to the Watchnight show only.
+            if (byKey && readShow() === "watchnight") {
                 updateStage({ mode: "manual", manualPhase: byKey.id });
                 return;
             }
             switch (e.key.toLowerCase()) {
                 case "a":
-                    updateStage({ mode: "auto" });
+                    if (readShow() === "watchnight") updateStage({ mode: "auto" });
                     break;
                 case "b":
                     updateStage((s) => ({ blackout: !s.blackout }));
@@ -106,9 +118,16 @@ export const Stage: React.FC<{ preview?: boolean; overlay?: boolean; chroma?: bo
     if (!mounted) return <main className="stage h-screen w-full" style={{ background }} />;
 
     const View = PHASE_VIEWS[phase];
-    // Over the camera there is one lower third: a speaker/message card takes it from the phase content.
-    const yieldLowerThird =
-        overlay && state.message?.style === "lower" && (phase === "waiting" || phase === "awakening" || phase === "prayer");
+    const sunday = state.show === "sunday";
+    const cueKind = state.sunday.cue.kind;
+    // Over the camera there is one lower third: a speaker/message card takes it from the show's content.
+    const lowerMessage = overlay && state.message?.style === "lower";
+    const yieldLowerThird = sunday
+        ? lowerMessage && cueKind !== "blank" && cueKind !== "logo"
+        : lowerMessage && (phase === "waiting" || phase === "awakening" || phase === "prayer");
+    // On the projector the Sunday logo/countdown screens already show the logo.
+    const showWatermark =
+        state.showWatermark && !(sunday && !overlay && (cueKind === "logo" || cueKind === "countdown" || cueKind === "blank"));
 
     return (
         <StageModeProvider value={{ overlay, chroma }}>
@@ -128,7 +147,10 @@ export const Stage: React.FC<{ preview?: boolean; overlay?: boolean; chroma?: bo
                         animate={{ opacity: overlay && state.blackout ? 0 : 1 }}
                         transition={{ duration: 0.8 }}
                     >
-                        {/* Phases cross-fade; midnight cuts in instantly so the flash lands on 00:00:00. */}
+                        {sunday ? (
+                            <SundayStage hidden={yieldLowerThird} />
+                        ) : (
+                        /* Phases cross-fade; midnight cuts in instantly so the flash lands on 00:00:00. */
                         <AnimatePresence initial={false}>
                             <motion.div
                                 key={phase}
@@ -141,8 +163,19 @@ export const Stage: React.FC<{ preview?: boolean; overlay?: boolean; chroma?: bo
                                 <View />
                             </motion.div>
                         </AnimatePresence>
+                        )}
 
-                        {state.showWatermark && <Watermark />}
+                        {showWatermark &&
+                            (sunday ? (
+                                <Watermark
+                                    name={CHURCH.name}
+                                    caption={CHURCH.yearTheme || CHURCH.tagline}
+                                    logo={CHURCH.logo}
+                                    logoPlate={CHURCH.logoPlate}
+                                />
+                            ) : (
+                                <Watermark />
+                            ))}
 
                         <MessageOverlay message={state.message} />
                     </motion.div>

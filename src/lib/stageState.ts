@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { SETTINGS } from "@/config/settings";
+import { CHURCH } from "@/config/church";
 import type { Phase } from "./timeline";
 
 export interface StageMessage {
@@ -18,6 +19,35 @@ export interface Rehearsal {
   fakeStart: number;
   /** Real time after which the rehearsal is ignored. */
   expiresAt: number;
+}
+
+export interface CueVerse {
+  chapter: number;
+  verse: number;
+  text: string;
+}
+
+/** What the Sunday show is displaying. Each cue carries everything the stage needs to draw it. */
+export type SundayCue =
+  | { kind: "logo"; id: number }
+  | { kind: "countdown"; id: number }
+  | { kind: "blank"; id: number }
+  | { kind: "title"; id: number; title: string; series?: string; preacher?: string; reference?: string }
+  | { kind: "scripture"; id: number; reference: string; verses: CueVerse[]; translation: string; part?: string }
+  | { kind: "point"; id: number; label?: string; text: string; reference?: string }
+  | { kind: "text"; id: number; title: string; body?: string };
+
+export interface Announcement {
+  title: string;
+  body?: string;
+}
+
+export interface SundayState {
+  cue: SundayCue;
+  /** Service start "HH:MM" (24h, local) for the pre-service countdown. */
+  serviceStart: string;
+  /** Rotated during the pre-service countdown. */
+  announcements: Announcement[];
 }
 
 /**
@@ -38,6 +68,9 @@ export interface StageState {
   segmentId: string | null;
   /** Programme time (ms) the Waiting Room playlist counts from; moved to jump to a slide. */
   segmentAnchor: number;
+  /** Which show the stage is running. */
+  show: "watchnight" | "sunday";
+  sunday: SundayState;
 }
 
 export const DEFAULT_STAGE_STATE: StageState = {
@@ -51,7 +84,25 @@ export const DEFAULT_STAGE_STATE: StageState = {
   reloadToken: 0,
   segmentId: null,
   segmentAnchor: 0,
+  show: "watchnight",
+  sunday: {
+    cue: { kind: "logo", id: 0 },
+    serviceStart: CHURCH.sunday.serviceStart,
+    announcements: [],
+  },
 };
+
+/** Put a new cue on the Sunday screen. */
+export function showCue(cue: DistributiveOmit<SundayCue, "id">) {
+  updateStage((s) => ({ sunday: { ...s.sunday, cue: { ...cue, id: Date.now() } as SundayCue } }));
+}
+
+/** Update Sunday settings (service time, announcements). */
+export function updateSunday(patch: Partial<Omit<SundayState, "cue">>) {
+  updateStage((s) => ({ sunday: { ...s.sunday, ...patch } }));
+}
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 const KEY = "watchnight:stage:v1";
 const LOCAL_EVENT = "watchnight:stage-change";
@@ -64,7 +115,12 @@ function read(): StageState {
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     try {
-      cachedState = { ...DEFAULT_STAGE_STATE, ...(raw ? JSON.parse(raw) : {}) };
+      const saved = raw ? JSON.parse(raw) : {};
+      cachedState = {
+        ...DEFAULT_STAGE_STATE,
+        ...saved,
+        sunday: { ...DEFAULT_STAGE_STATE.sunday, ...(saved.sunday ?? {}) },
+      };
     } catch {
       cachedState = DEFAULT_STAGE_STATE;
     }
