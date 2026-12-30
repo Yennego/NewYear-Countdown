@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useIsClient } from "@/lib/useIsClient";
 import { clsx } from "clsx";
 import { THEME, SERVICE_YEAR } from "@/themes";
@@ -26,6 +26,7 @@ export const ControlConsole: React.FC = () => {
     const [rehearsalTime, setRehearsalTime] = useState("23:58:30");
     const [rehearsalError, setRehearsalError] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
+    const [previewKind, setPreviewKind] = useState<"projector" | "overlay">("projector");
 
     if (!mounted) return <main className="min-h-screen bg-neutral-950" />;
 
@@ -157,8 +158,26 @@ export const ControlConsole: React.FC = () => {
                         </button>
                     </div>
                     {showPreview && (
-                        <div className="mt-4 aspect-video w-full overflow-hidden rounded-lg border border-neutral-800 bg-black">
-                            <iframe src={`${STAGE_URL}?preview=1`} className="h-full w-full" title="Stage preview" />
+                        <div className="mt-4">
+                            <div className="mb-2 flex gap-2">
+                                {(["projector", "overlay"] as const).map((k) => (
+                                    <button
+                                        key={k}
+                                        onClick={() => setPreviewKind(k)}
+                                        className={clsx(
+                                            "rounded-full px-3 py-1 text-xs uppercase tracking-wider",
+                                            previewKind === k ? "bg-gold/20 text-gold" : "text-neutral-500 hover:text-neutral-300",
+                                        )}
+                                    >
+                                        {k === "projector" ? "Projector" : "OBS overlay"}
+                                    </button>
+                                ))}
+                            </div>
+                            <ScaledFrame
+                                key={previewKind}
+                                src={`${STAGE_URL}?preview=1${previewKind === "overlay" ? "&overlay" : ""}`}
+                                checkerboard={previewKind === "overlay"}
+                            />
                         </div>
                     )}
                 </Panel>
@@ -284,6 +303,24 @@ export const ControlConsole: React.FC = () => {
                         </div>
                     </div>
                 </Panel>
+
+                {/* OBS */}
+                <Panel title="OBS & livestream">
+                    <p className="mb-4 text-sm text-neutral-400">
+                        Add these in OBS. Browser Sources should be <span className="text-neutral-200">1920 × 1080</span>. The
+                        overlay is transparent: put it above the camera in your stream scene.
+                    </p>
+                    <div className="space-y-2">
+                        <CopyRow label="Stream overlay (transparent)" path="/stage/?overlay" />
+                        <CopyRow label="Stream overlay (green, for hardware keyers)" path="/stage/?overlay=green" />
+                        <CopyRow label="Full visuals (projector look)" path="/stage/" />
+                        <CopyRow label="This console as an OBS dock" path="/control/" />
+                    </div>
+                    <p className="mt-4 text-xs text-neutral-500 leading-5">
+                        The console controls OBS sources only when they share its browser: add this console inside OBS
+                        (Docks → Custom Browser Docks) and control from there. A console open in Chrome does not reach OBS.
+                    </p>
+                </Panel>
             </div>
 
             {/* Shortcuts */}
@@ -297,6 +334,64 @@ export const ControlConsole: React.FC = () => {
 };
 
 /* ---------- small UI helpers ---------- */
+
+/** Shows a 1920×1080 page scaled down to fit, so the preview matches the real output. */
+const ScaledFrame: React.FC<{ src: string; checkerboard?: boolean }> = ({ src, checkerboard }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const [scale, setScale] = useState(0.3);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const ro = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / 1920));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+
+    return (
+        <div
+            ref={ref}
+            className="relative aspect-video w-full overflow-hidden rounded-lg border border-neutral-800"
+            style={{
+                background: checkerboard
+                    ? "repeating-conic-gradient(#2a2a2a 0% 25%, #1a1a1a 0% 50%) 0 0 / 24px 24px"
+                    : "#000",
+            }}
+        >
+            <iframe
+                src={src}
+                title="Stage preview"
+                className="absolute left-0 top-0 origin-top-left border-0"
+                style={{ width: 1920, height: 1080, transform: `scale(${scale})`, colorScheme: "normal" }}
+                allowTransparency
+            />
+        </div>
+    );
+};
+
+const CopyRow: React.FC<{ label: string; path: string }> = ({ label, path }) => {
+    const [copied, setCopied] = useState(false);
+    const url = `${window.location.origin}${path}`;
+    return (
+        <div className="flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2">
+            <div className="min-w-0 flex-1">
+                <div className="text-xs text-neutral-500">{label}</div>
+                <div className="truncate font-mono text-sm text-neutral-200">{url}</div>
+            </div>
+            <button
+                onClick={() => {
+                    navigator.clipboard?.writeText(url).then(() => {
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 1500);
+                    });
+                }}
+                className={btn(copied ? "active" : "default")}
+            >
+                {copied ? "Copied" : "Copy"}
+            </button>
+        </div>
+    );
+};
 
 const input =
     "w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 placeholder:text-neutral-600 focus:border-gold focus:outline-none";

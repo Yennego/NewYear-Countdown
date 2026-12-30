@@ -5,9 +5,11 @@ import { gsap } from "gsap";
 import { THEME } from "@/themes";
 import { SETTINGS } from "@/config/settings";
 import { useCountdownContext } from "@/lib/countdown";
+import { useStageMode } from "@/lib/stageMode";
 
 export const PropheticTimer: React.FC = () => {
     const { secondsLeft } = useCountdownContext();
+    const { overlay } = useStageMode();
     // Clamp so a manual override outside the final minute still looks right.
     const seconds = Math.min(SETTINGS.timing.sacredSeconds, Math.max(0, secondsLeft));
     const word = THEME.sacred.words[seconds] ?? "";
@@ -55,7 +57,7 @@ export const PropheticTimer: React.FC = () => {
                 {seconds}
             </div>
 
-            <div className="mt-8 text-gold tracking-[1em] uppercase text-sm font-bold opacity-40">
+            <div className={`mt-8 text-gold tracking-[1em] uppercase text-sm font-bold ${overlay ? "opacity-90 text-overlay" : "opacity-40"}`}>
                 {THEME.sacred.caption}
             </div>
         </div>

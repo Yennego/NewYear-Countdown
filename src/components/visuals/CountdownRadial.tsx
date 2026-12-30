@@ -6,7 +6,8 @@ import { THEME } from "@/themes";
 import { SETTINGS } from "@/config/settings";
 import { useCountdownContext } from "@/lib/countdown";
 
-export const CountdownRadial: React.FC = () => {
+/** `compact` = digits only (no ring), for the OBS overlay. */
+export const CountdownRadial: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
     const { secondsLeft } = useCountdownContext();
     const remaining = Math.max(0, secondsLeft);
 
@@ -27,6 +28,30 @@ export const CountdownRadial: React.FC = () => {
     const radius = 120;
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - progress * circumference;
+
+    if (compact) {
+        return (
+            <div className="relative flex items-center">
+                {pulse && (
+                    <motion.div
+                        key={totalMinutes}
+                        className="pointer-events-none absolute -inset-x-16 -inset-y-6 rounded-full"
+                        style={{ background: `radial-gradient(ellipse, ${THEME.colors.primary}44 0%, transparent 70%)` }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: [0, strong ? 1 : 0.7, 0] }}
+                        transition={{ duration: 2.4, ease: "easeOut", times: [0, 0.25, 1] }}
+                    />
+                )}
+                <div className="relative flex gap-4 text-overlay">
+                    <TimeUnit value={hours} label="HRS" overlay />
+                    <span className="text-4xl text-white/40 mt-2">:</span>
+                    <TimeUnit value={minutes} label="MIN" overlay />
+                    <span className="text-4xl text-white/40 mt-2">:</span>
+                    <TimeUnit value={seconds} label="SEC" overlay />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="relative flex items-center justify-center">
@@ -90,17 +115,21 @@ export const CountdownRadial: React.FC = () => {
     );
 };
 
-const TimeUnit: React.FC<{ value: number; label: string }> = ({ value, label }) => (
+const TimeUnit: React.FC<{ value: number; label: string; overlay?: boolean }> = ({ value, label, overlay }) => (
     <div className="flex flex-col items-center min-w-[60px]">
         <motion.span
             key={value}
             initial={{ y: 10, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="text-5xl md:text-6xl font-light tracking-tighter text-white tabular-nums text-glow-white"
+            className={
+                overlay
+                    ? "text-5xl md:text-6xl font-normal tracking-tighter text-white tabular-nums text-overlay"
+                    : "text-5xl md:text-6xl font-light tracking-tighter text-white tabular-nums text-glow-white"
+            }
         >
             {value.toString().padStart(2, "0")}
         </motion.span>
-        <span className="text-[10px] tracking-[0.3em] text-gold mt-2 font-bold opacity-60">
+        <span className={`text-[10px] tracking-[0.3em] text-gold mt-2 font-bold ${overlay ? "opacity-90" : "opacity-60"}`}>
             {label}
         </span>
     </div>

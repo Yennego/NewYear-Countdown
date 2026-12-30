@@ -74,3 +74,8 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Overlay (OBS) text: crisp drop shadow that reads over camera video */
+.text-overlay {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), 0 0 28px rgba(0, 0, 0, 0.55);
+}

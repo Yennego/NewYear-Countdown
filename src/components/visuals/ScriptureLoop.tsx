@@ -4,7 +4,8 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { THEME } from "@/themes";
 
-export const ScriptureLoop: React.FC = () => {
+export const ScriptureLoop: React.FC<{ variant?: "center" | "lower" }> = ({ variant = "center" }) => {
+    const lower = variant === "lower";
     const [index, setIndex] = useState(0);
     const { scriptures, intervalSeconds } = THEME.waiting;
 
@@ -19,7 +20,7 @@ export const ScriptureLoop: React.FC = () => {
     const scripture = scriptures[index];
 
     return (
-        <div className="relative h-64 flex items-center justify-center text-center px-12">
+        <div className={lower ? "relative h-56 flex items-end justify-center text-center px-24" : "relative h-64 flex items-center justify-center text-center px-12"}>
             <AnimatePresence mode="wait">
                 <motion.div
                     key={index}
@@ -29,11 +30,23 @@ export const ScriptureLoop: React.FC = () => {
                     transition={{ duration: 3, ease: "easeInOut" }}
                     className="max-w-4xl"
                 >
-                    <h2 className="text-3xl md:text-5xl font-light leading-relaxed text-white text-glow-white mb-6">
+                    <h2
+                        className={
+                            lower
+                                ? "text-3xl md:text-4xl font-normal leading-snug text-white text-overlay mb-3"
+                                : "text-3xl md:text-5xl font-light leading-relaxed text-white text-glow-white mb-6"
+                        }
+                    >
                         “{scripture.text}”
                     </h2>
                     {scripture.reference && (
-                        <p className="text-gold text-xl md:text-2xl font-medium tracking-widest uppercase italic">
+                        <p
+                            className={
+                                lower
+                                    ? "text-gold text-lg md:text-xl font-semibold tracking-widest uppercase italic text-overlay"
+                                    : "text-gold text-xl md:text-2xl font-medium tracking-widest uppercase italic"
+                            }
+                        >
                             — {scripture.reference}
                         </p>
                     )}

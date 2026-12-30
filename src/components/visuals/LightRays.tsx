@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { THEME } from "@/themes";
+import { useStageMode } from "@/lib/stageMode";
 
 /** Hex "#D4AF37" → "212, 175, 55" for use inside rgba(). */
 function rgb(hex: string): string {
@@ -17,6 +18,7 @@ function rgb(hex: string): string {
  * so it only ever adds light.
  */
 export const LightRays: React.FC<{ originY?: string; delay?: number }> = ({ originY = "46%", delay = 0.2 }) => {
+    const { overlay } = useStageMode();
     const c = rgb(THEME.colors.primary);
     // Soft-edged rays (fade in and out across each beam) every 10°.
     const rays = `repeating-conic-gradient(from 0deg at 50% 50%, rgba(${c}, 0) 0deg, rgba(${c}, 0.24) 1.5deg, rgba(${c}, 0) 3deg, rgba(${c}, 0) 10deg)`;
@@ -26,7 +28,8 @@ export const LightRays: React.FC<{ originY?: string; delay?: number }> = ({ orig
     return (
         <div
             className="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
-            style={{ mixBlendMode: "screen" }}
+            // Over a camera feed, half strength so the picture isn't washed out.
+            style={{ mixBlendMode: "screen", opacity: overlay ? 0.5 : 1 }}
             aria-hidden
         >
             {/* Core glow */}

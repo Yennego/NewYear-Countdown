@@ -4,9 +4,12 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FireworkEngine, FORMATION_TIMING } from "./FireworkEngine";
 import { LightRays } from "./LightRays";
+import { Scrim } from "./Scrim";
 import { THEME } from "@/themes";
+import { useStageMode } from "@/lib/stageMode";
 
 export const MidnightMoment: React.FC = () => {
+    const { overlay } = useStageMode();
     const { declaration, subtext, quote, formationText } = THEME.midnight;
     const formation = formationText === false ? undefined : formationText || String(THEME.year);
 
@@ -26,11 +29,13 @@ export const MidnightMoment: React.FC = () => {
     }, []);
 
     return (
-        <div className="relative w-full h-screen flex flex-col items-center justify-center bg-black overflow-hidden">
+        <div
+            className={`relative w-full h-screen flex flex-col items-center justify-center overflow-hidden ${overlay ? "" : "bg-black"}`}
+        >
             <AnimatePresence>
                 {showFlash && (
                     <motion.div
-                        initial={{ opacity: 1, backgroundColor: "#FFFFFF" }}
+                        initial={{ opacity: overlay ? 0.85 : 1, backgroundColor: "#FFFFFF" }}
                         animate={{ backgroundColor: THEME.colors.primary }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 1.5, ease: "easeOut" }}
@@ -39,9 +44,11 @@ export const MidnightMoment: React.FC = () => {
                 )}
             </AnimatePresence>
 
-            <FireworkEngine formationText={formation} onFormationDone={onFormationDone} />
+            <FireworkEngine formationText={formation} onFormationDone={onFormationDone} transparent={overlay} />
 
             <LightRays />
+
+            {overlay && showDeclaration && <Scrim position="center" strength={0.9} />}
 
             <div className="z-10 flex flex-col items-center text-center px-6">
                 {showDeclaration && (
@@ -50,7 +57,7 @@ export const MidnightMoment: React.FC = () => {
                         animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                         transition={{ duration: 1, delay: formation ? 0.3 : 0.5, ease: "easeOut" }}
                     >
-                        <h1 className="text-5xl md:text-8xl font-black tracking-[0.2em] text-white text-glow-white mb-4">
+                        <h1 className={`text-5xl md:text-8xl font-black tracking-[0.2em] text-white mb-4 ${overlay ? "text-overlay" : "text-glow-white"}`}>
                             {declaration}
                         </h1>
                         {subtext && (

@@ -43,9 +43,11 @@ interface Props {
     formationText?: string;
     /** Called when the formation explodes (time to bring in the declaration). */
     onFormationDone?: () => void;
+    /** Fade trails to transparent instead of black (for the OBS overlay). */
+    transparent?: boolean;
 }
 
-export const FireworkEngine: React.FC<Props> = ({ formationText, onFormationDone }) => {
+export const FireworkEngine: React.FC<Props> = ({ formationText, onFormationDone, transparent = false }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const doneRef = useRef(onFormationDone);
 
@@ -230,7 +232,9 @@ export const FireworkEngine: React.FC<Props> = ({ formationText, onFormationDone
         const draw = () => {
             const t = performance.now() - start;
 
-            ctx.globalCompositeOperation = "source-over";
+            // Fade the previous frame to leave trails: towards black on the projector,
+            // towards transparent in overlay mode so the camera shows through.
+            ctx.globalCompositeOperation = transparent ? "destination-out" : "source-over";
             ctx.globalAlpha = 1;
             ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -292,7 +296,7 @@ export const FireworkEngine: React.FC<Props> = ({ formationText, onFormationDone
             window.removeEventListener("resize", resize);
             cancelAnimationFrame(animationFrameId);
         };
-    }, [formationText]);
+    }, [formationText, transparent]);
 
     return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />;
 };

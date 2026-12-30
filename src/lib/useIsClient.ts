@@ -17,3 +17,12 @@ export function useQueryFlag(name: string): boolean {
     () => false,
   );
 }
+
+/** Read a URL query value on the client (null if absent or during prerender). */
+export function useQueryParam(name: string): string | null {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => new URLSearchParams(window.location.search).get(name),
+    () => null,
+  );
+}

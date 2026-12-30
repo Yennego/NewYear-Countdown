@@ -25,6 +25,33 @@ The program runs itself from the clock:
 The stage keeps its state if it is refreshed. Keyboard shortcuts in the stage window:
 `1`–`5` manual phase · `A` automatic · `B` blackout · `W` watermark · `Esc` clear message · `F` full screen.
 
+### OBS / livestream
+
+The stage has an **overlay mode** for streaming: a transparent page with the same content, laid out to sit over the camera.
+
+| Address | Use |
+|---|---|
+| `/stage/?overlay` | OBS Browser Source above the camera (transparent) |
+| `/stage/?overlay=green` | Same on chroma green, for hardware switchers / keyers |
+| `/stage/` | Full visuals (projector look) |
+| `/control/` | The console, added inside OBS as a dock |
+
+In overlay mode:
+
+- Scriptures, the countdown and the prayer declarations sit in the lower third, with a soft shading behind them so they read over video.
+- The last 60 seconds and midnight stay full-screen.
+- The logo and theme name move to a small badge in the top-left corner.
+- **Blackout** clears the overlay instead of turning the screen black.
+- A lower-third message (e.g. a speaker's name) takes over the lower third while it is up.
+
+Set every Browser Source to **1920 × 1080**. Turn off "Shutdown source when not visible", so the timeline keeps running in the background.
+
+**Important:** the console only controls pages that run in the same browser. OBS has its own built-in browser, so a console open in Chrome will **not** control an OBS Browser Source. When OBS is used, run everything from OBS:
+
+1. *Docks → Custom Browser Docks*: add `/control/` (this is now your console).
+2. Stream scene: camera + Browser Source `/stage/?overlay`.
+3. Projector: a scene with Browser Source `/stage/`, shown on the projector with *right-click → Fullscreen Projector (Scene)*.
+
 ### Rehearsal
 
 In the console, choose a time (e.g. `23:58:50`) and click **Start rehearsal**. The stage runs as if it were that time.
