@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { THEME, SERVICE_YEAR } from "@/themes";
+import { SERVICE_YEAR } from "@/themes";
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-neutral-950 text-neutral-100 font-sans flex items-center justify-center p-8">
       <div className="max-w-xl w-full text-center">
         <p className="text-xs uppercase tracking-[0.4em] text-gold">Watchnight {SERVICE_YEAR}</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-wide">{THEME.name || "Watchnight"}</h1>
+        <h1 className="mt-3 text-4xl font-semibold tracking-wide">Watchnight</h1>
         <p className="mt-4 text-neutral-400">
           Open the control console on the laptop screen, then use it to open the stage window and drag
           that onto the projector.

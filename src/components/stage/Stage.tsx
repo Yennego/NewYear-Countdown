@@ -174,7 +174,9 @@ export const Stage: React.FC<{ preview?: boolean; overlay?: boolean; chroma?: bo
                                     logoPlate={CHURCH.logoPlate}
                                 />
                             ) : (
-                                <Watermark />
+                                // The year theme is unveiled at midnight (with the banner): until the
+                                // Prayer screen the watermark shows only the logo and service name.
+                                <Watermark name={phase === "prayer" ? THEME.name : ""} />
                             ))}
 
                         <MessageOverlay message={state.message} />

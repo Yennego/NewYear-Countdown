@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
-import { THEME, SERVICE_YEAR } from "@/themes";
+import { SERVICE_YEAR } from "@/themes";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -9,7 +9,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: THEME.name ? `Watchnight ${SERVICE_YEAR} — ${THEME.name}` : `Watchnight ${SERVICE_YEAR}`,
+  title: `Watchnight ${SERVICE_YEAR}`, // the year theme is unveiled at midnight, so it is not in the tab title
   description: "Church Watchnight Program Visuals",
 };
 

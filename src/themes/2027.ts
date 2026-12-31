@@ -7,6 +7,9 @@ import type { WatchnightTheme } from "./types";
  * (references only in the plan were filled in from the KJV) — please proofread before the service.
  *
  * Year theme: "2027 is my year of SOARING TO GREATER HEIGHTS, in Jesus' name."
+ * It is unveiled at midnight (the pastor brings down the banner), so it must not appear before then:
+ * it shows only in midnight.subtext (after the "2027" formation), the prayer footer, and the
+ * watermark from the Prayer screen on. Do not add it to Waiting Room slides.
  *
  * Still open: Repentance & Rededication uses suggested verses; replace them with the pastor's, if provided.
  */
@@ -121,10 +124,6 @@ export const theme2027: WatchnightTheme = {
         title: "Expectation",
         subtitle: "Building faith through God's promises for the New Year",
         slides: [
-          {
-            kind: "declaration",
-            text: "2027 is my year of Soaring to Greater Heights, in Jesus' name!",
-          },
           {
             kind: "scripture",
             text: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
