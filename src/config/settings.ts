@@ -2,7 +2,7 @@
 export const SETTINGS = {
   timing: {
     /** Countdown (Awakening) starts this many minutes before midnight. */
-    awakeningMinutes: 60,
+    awakeningMinutes: 10,
     /** The Sacred Moment covers the final N seconds. */
     sacredSeconds: 60,
     /** Midnight celebration lasts this long before moving to the Prayer screen. */

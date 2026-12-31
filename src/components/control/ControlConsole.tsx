@@ -384,7 +384,7 @@ export const ControlConsole: React.FC = () => {
                                     onChange={(e) => setRehearsalTime(e.target.value)}
                                     className={clsx(input, "w-40")}
                                 />
-                                {["22:59:50", "23:58:50", "23:59:45"].map((t) => (
+                                {["23:49:50", "23:58:50", "23:59:45"].map((t) => (
                                     <button key={t} onClick={() => setRehearsalTime(t)} className={btn("default")}>
                                         {t}
                                     </button>

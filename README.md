@@ -6,8 +6,8 @@ The program runs itself from the clock:
 
 | Phase | When | What's on screen |
 |---|---|---|
-| 1. Waiting Room | until 11:00 PM | the programme: Thanksgiving → Reflection → Repentance & Rededication → Expectation → Did You Know? |
-| 2. Countdown | 11:00 PM | radial countdown; a different scripture each minute in the final 10 minutes |
+| 1. Waiting Room | until 11:50 PM | the programme: Thanksgiving → Reflection → Repentance & Rededication → Expectation → Did You Know? |
+| 2. Countdown | 11:50 PM | radial countdown with a different scripture each minute (set in `src/config/settings.ts`) |
 | 3. Sacred Moment | 11:59 PM | big seconds counter + a word on each of the last 10 seconds |
 | 4. Midnight | 12:00 AM | flash, fireworks, declaration |
 | 5. Prayer & Declaration | 12:05 AM onward | declarations over embers |
