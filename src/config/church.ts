@@ -6,7 +6,7 @@ export const CHURCH = {
   /** The logo is designed on white: show it on a white plate. */
   logoPlate: true,
   /** The 2027 year theme, shown under the church name. TODO: fill in when announced. */
-  yearTheme: "",
+  yearTheme: "2027 — My Year of Soaring to Greater Heights",
   colors: {
     primary: "#D4AF37",
   },

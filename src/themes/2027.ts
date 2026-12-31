@@ -6,16 +6,13 @@ import type { WatchnightTheme } from "./types";
  * Content follows the plan in cross-over_26.md. Scripture text is King James Version
  * (references only in the plan were filled in from the KJV) — please proofread before the service.
  *
- * TODO before the night:
- *  - `name`: the theme name (left empty on purpose; the watermark then shows only the logo and year)
- *  - `midnight.subtext` / `prayer.footer`: the 2027 year theme, once announced
- *  - Repentance & Rededication: replace the suggested verses with the pastor's, if provided
- *  - remove `draft: true`
+ * Year theme: "2027 is my year of SOARING TO GREATER HEIGHTS, in Jesus' name."
+ *
+ * Still open: Repentance & Rededication uses suggested verses; replace them with the pastor's, if provided.
  */
 export const theme2027: WatchnightTheme = {
   year: 2027,
-  draft: true,
-  name: "", // TODO: theme name
+  name: "Soaring to Greater Heights",
   logo: "/lcc-logo.jpg", // Lakpazee Community Church
   logoPlate: true,
   colors: {
@@ -124,6 +121,15 @@ export const theme2027: WatchnightTheme = {
         title: "Expectation",
         subtitle: "Building faith through God's promises for the New Year",
         slides: [
+          {
+            kind: "declaration",
+            text: "2027 is my year of Soaring to Greater Heights, in Jesus' name!",
+          },
+          {
+            kind: "scripture",
+            text: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
+            reference: "Isaiah 40:31",
+          },
           { kind: "question", text: "What are you trusting God to do in the coming year?" },
           {
             kind: "scripture",
@@ -210,7 +216,7 @@ export const theme2027: WatchnightTheme = {
   },
   midnight: {
     declaration: "WELCOME TO 2027",
-    subtext: "", // TODO: the 2027 year theme, e.g. "Our Year of ..."
+    subtext: "My Year of Soaring to Greater Heights",
     quote: "This is the day which the LORD hath made; we will rejoice and be glad in it.",
     quoteReference: "Psalm 118:24",
   },
@@ -224,10 +230,11 @@ export const theme2027: WatchnightTheme = {
       { text: "The Lord is my shepherd; I shall not want.", reference: "Psalm 23:1" },
       { text: "God's plans for me are plans of peace and hope.", reference: "Jeremiah 29:11" },
     ],
-    footer: "Happy New Year — 2027", // TODO: e.g. "2027 — Our Year of ..."
+    footer: "2027 — My Year of Soaring to Greater Heights, in Jesus' name",
   },
   messagePresets: [
     { title: "Happy New Year!", subtitle: "Welcome to 2027" },
+    { title: "Soaring to Greater Heights", subtitle: "2027 — My Year of Soaring to Greater Heights, in Jesus' name" },
     { title: "Let us pray" },
     { title: "Thanksgiving Offering" },
     { title: "Testimony Time" },
